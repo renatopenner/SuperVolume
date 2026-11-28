@@ -3,7 +3,7 @@
            Manufacturer="Renato Penner Soares"
            Version="1.0.0.0"
            UpgradeCode="83F1A25B-681C-4E10-90D1-5A48FCE576E2"
-           Scope="perMachine">
+           Scope="perUserOrMachine">
 
     <MajorUpgrade DowngradeErrorMessage="Uma versão mais recente do SuperVolume já está instalada." />
 
@@ -14,7 +14,7 @@
     <Property Id="ARPHELPLINK" Value="https://baixa.pennertech.com.br/a/supervolume" />
     <Property Id="ARPURLINFOABOUT" Value="https://loja.pennertech.com.br/" />
 
-    <StandardDirectory Id="ProgramFiles64Folder">
+    <StandardDirectory Id="ProgramFilesFolder">
       <Directory Id="INSTALLFOLDER" Name="SuperVolume">
         <Directory Id="ResourcesFolder" Name="Resources" />
       </Directory>
@@ -48,11 +48,23 @@
                     Advertise="no" />
         </File>
         <RemoveFolder Id="CleanUpProgramMenu" Directory="ApplicationProgramsFolder" On="uninstall" />
+        <RemoveFolder Id="CleanUpInstallFolder" Directory="INSTALLFOLDER" On="uninstall" />
+      </Component>
+
+      <!-- Startup with Windows Registry Entry -->
+      <Component Id="StartupRegistry" Directory="INSTALLFOLDER" Guid="3E49B742-9B7C-4C9D-B192-38D56A49B852">
+        <RegistryValue Root="HKCU"
+                       Key="Software\Microsoft\Windows\CurrentVersion\Run"
+                       Name="SuperVolume"
+                       Type="string"
+                       Value="&quot;[#SuperVolumeExe]&quot; --minimized"
+                       KeyPath="yes" />
       </Component>
 
       <!-- Icon in Resources -->
       <Component Id="AppIconComponent" Directory="ResourcesFolder" Guid="D2A8E194-52E1-46B9-B853-911854CE8F01">
         <File Id="SuperVolumeIco" Source="..\Resources\SuperVolume.ico" KeyPath="yes" />
+        <RemoveFolder Id="CleanUpResourcesFolder" Directory="ResourcesFolder" On="uninstall" />
       </Component>
     </ComponentGroup>
 

@@ -28,67 +28,74 @@ namespace SuperVolume
         private static readonly SolidColorBrush BrushOff = new(System.Windows.Media.Color.FromRgb(0x1C, 0x24, 0x34));
 
         private readonly bool _startMinimized;
+        private bool _isInitializing = true;
 
         public MainWindow(bool startMinimized = false)
         {
             _startMinimized = startMinimized;
             InitializeComponent();
-            Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
+
+            InitializeApp();
         }
 
-        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        private void InitializeApp()
         {
-            // Initialize CoreAudio
-            _audioManager.Initialize();
-            TxtDeviceName.Text = _audioManager.DeviceName;
-
-            // Load Settings
-            _settings = SettingsManager.Load();
-            ChkAntiClipping.IsChecked = _settings.AntiClippingEnabled;
-            ChkLoudness.IsChecked = _settings.LoudnessEnabled;
-
-            // Startup sync
-            bool isRegistered = SettingsManager.IsStartWithWindowsEnabled();
-            ChkStartup.IsChecked = isRegistered || _settings.StartWithWindows;
-            if (ChkStartup.IsChecked == true && !isRegistered)
+            try
             {
-                SettingsManager.SetStartWithWindows(true);
-            }
+                App.Log("InitializeApp: Step 1 - CoreAudio Initialize");
+                _audioManager.Initialize();
+                TxtDeviceName.Text = _audioManager.DeviceName;
+                App.Log($"InitializeApp: Step 2 - Device: {_audioManager.DeviceName}");
 
-            _booster.IsAntiClippingEnabled = _settings.AntiClippingEnabled;
-            _booster.IsLoudnessEqualizationEnabled = _settings.LoudnessEnabled;
+                // Load Settings
+                App.Log("Loaded: Step 3 - SettingsManager.Load");
+                _settings = SettingsManager.Load();
 
-            // Setup VU Segments array
-            _vuSegments = new[] { Seg0, Seg1, Seg2, Seg3, Seg4, Seg5, Seg6, Seg7, Seg8, Seg9, Seg10, Seg11 };
+                App.Log("Loaded: Step 4 - Set Checkboxes");
+                ChkAntiClipping.IsChecked = _settings.AntiClippingEnabled;
+                ChkLoudness.IsChecked = _settings.LoudnessEnabled;
 
-            // Setup Slider
-            SliderBoost.Value = _settings.BoostPercentage;
-            UpdateUi(_settings.BoostPercentage, _booster.GainDecibels);
-
-            // Setup System Tray Icon
-            SetupNotifyIcon();
-
-            // Setup Global Hotkeys
-            var helper = new WindowInteropHelper(this);
-            _hotkeys.Initialize(helper.Handle);
-            _hotkeys.VolumeUpRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Min(SliderBoost.Maximum, SliderBoost.Value + 10));
-            _hotkeys.VolumeDownRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Max(SliderBoost.Minimum, SliderBoost.Value - 10));
-            _hotkeys.VolumeResetRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = 100);
-
-            // Setup VU Timer (20 FPS = 50ms)
-            _vuTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
-            _vuTimer.Tick += VuTimer_Tick;
-            _vuTimer.Start();
-
-            if (_startMinimized)
-            {
-                Hide();
-                if (_notifyIcon != null)
+                bool isRegistered = SettingsManager.IsStartWithWindowsEnabled();
+                ChkStartup.IsChecked = isRegistered || _settings.StartWithWindows;
+                if (ChkStartup.IsChecked == true && !isRegistered)
                 {
-                    _notifyIcon.ShowBalloonTip(2000, "SuperVolume em Segundo Plano",
-                        $"O SuperVolume iniciou junto com o Windows e está ativo na bandeja a {SliderBoost.Value}%.", Forms.ToolTipIcon.Info);
+                    SettingsManager.SetStartWithWindows(true);
                 }
+
+                App.Log("Loaded: Step 5 - Booster Engine settings");
+                _booster.IsAntiClippingEnabled = _settings.AntiClippingEnabled;
+                _booster.IsLoudnessEqualizationEnabled = _settings.LoudnessEnabled;
+
+                App.Log("Loaded: Step 6 - VU Segments array");
+                _vuSegments = new[] { Seg0, Seg1, Seg2, Seg3, Seg4, Seg5, Seg6, Seg7, Seg8, Seg9, Seg10, Seg11 };
+
+                App.Log("Loaded: Step 7 - Slider Value");
+                SliderBoost.Value = _settings.BoostPercentage;
+                UpdateUi(_settings.BoostPercentage, _booster.GainDecibels);
+
+                App.Log("Loaded: Step 8 - SetupNotifyIcon");
+                SetupNotifyIcon();
+
+                App.Log("Loaded: Step 9 - Hotkeys");
+                var helper = new WindowInteropHelper(this);
+                IntPtr hWnd = helper.EnsureHandle();
+                _hotkeys.Initialize(hWnd);
+                _hotkeys.VolumeUpRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Min(SliderBoost.Maximum, SliderBoost.Value + 10));
+                _hotkeys.VolumeDownRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Max(SliderBoost.Minimum, SliderBoost.Value - 10));
+                _hotkeys.VolumeResetRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = 100);
+
+                App.Log("Loaded: Step 10 - VuTimer");
+                _vuTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+                _vuTimer.Tick += VuTimer_Tick;
+                _vuTimer.Start();
+
+                _isInitializing = false;
+                App.Log("InitializeApp: All components initialized successfully!");
+            }
+            catch (Exception ex)
+            {
+                App.Log($"EXCEPTION in InitializeApp: {ex}");
             }
         }
 
@@ -125,20 +132,30 @@ namespace SuperVolume
                 contextMenu.Items.Add(new Forms.ToolStripSeparator());
                 contextMenu.Items.Add("Sair", null, (s, e) =>
                 {
-                    _settings.MinimizeToTray = false;
-                    Close();
+                    if (_notifyIcon != null)
+                    {
+                        _notifyIcon.Visible = false;
+                        _notifyIcon.Dispose();
+                    }
+                    System.Windows.Application.Current.Shutdown();
                 });
 
                 _notifyIcon.ContextMenuStrip = contextMenu;
             }
-            catch { }
+            catch (Exception ex)
+            {
+                App.Log($"Error setting up notify icon: {ex.Message}");
+            }
         }
 
-        private void RestoreWindow()
+        public void RestoreWindow()
         {
-            Show();
-            WindowState = WindowState.Normal;
-            Activate();
+            Dispatcher.Invoke(() =>
+            {
+                Show();
+                WindowState = WindowState.Normal;
+                Activate();
+            });
         }
 
         private void VuTimer_Tick(object? sender, EventArgs e)
@@ -179,8 +196,11 @@ namespace SuperVolume
 
             UpdateUi(pct, _booster.GainDecibels);
 
-            _settings.BoostPercentage = pct;
-            SettingsManager.Save(_settings);
+            if (!_isInitializing)
+            {
+                _settings.BoostPercentage = pct;
+                SettingsManager.Save(_settings);
+            }
         }
 
         private void SetBoostValue(int pct)
@@ -227,6 +247,7 @@ namespace SuperVolume
 
         private void Option_Changed(object sender, RoutedEventArgs e)
         {
+            if (_isInitializing) return;
             if (ChkAntiClipping == null || ChkLoudness == null || ChkStartup == null) return;
 
             _settings.AntiClippingEnabled = ChkAntiClipping.IsChecked == true;
@@ -279,12 +300,22 @@ namespace SuperVolume
             }
             else
             {
-                Close();
+                _notifyIcon?.Dispose();
+                System.Windows.Application.Current.Shutdown();
             }
         }
 
         private void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
         {
+            App.Log($"MainWindow_Closing called. MinimizeToTray={_settings.MinimizeToTray}");
+            if (_settings.MinimizeToTray)
+            {
+                e.Cancel = true;
+                Hide();
+                App.Log("MainWindow_Closing cancelled (hidden to tray)");
+                return;
+            }
+
             _vuTimer?.Stop();
             _hotkeys.Dispose();
             if (_notifyIcon != null)

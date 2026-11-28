@@ -1,0 +1,69 @@
+        private void MainWindow_Loaded(object sender, RoutedEventArgs e)
+        {
+            try
+            {
+                App.Log("Loaded: Step 1 - CoreAudio Initialize");
+                _audioManager.Initialize();
+                TxtDeviceName.Text = _audioManager.DeviceName;
+                App.Log($"Loaded: Step 2 - Device: {_audioManager.DeviceName}");
+
+                // Load Settings
+                App.Log("Loaded: Step 3 - SettingsManager.Load");
+                _settings = SettingsManager.Load();
+
+                App.Log("Loaded: Step 4 - Set Checkboxes");
+                _isInitializing = true;
+                ChkAntiClipping.IsChecked = _settings.AntiClippingEnabled;
+                ChkLoudness.IsChecked = _settings.LoudnessEnabled;
+
+                bool isRegistered = SettingsManager.IsStartWithWindowsEnabled();
+                ChkStartup.IsChecked = isRegistered || _settings.StartWithWindows;
+                if (ChkStartup.IsChecked == true && !isRegistered)
+                {
+                    SettingsManager.SetStartWithWindows(true);
+                }
+                _isInitializing = false;
+
+                App.Log("Loaded: Step 5 - Booster Engine settings");
+                _booster.IsAntiClippingEnabled = _settings.AntiClippingEnabled;
+                _booster.IsLoudnessEqualizationEnabled = _settings.LoudnessEnabled;
+
+                App.Log("Loaded: Step 6 - VU Segments array");
+                _vuSegments = new[] { Seg0, Seg1, Seg2, Seg3, Seg4, Seg5, Seg6, Seg7, Seg8, Seg9, Seg10, Seg11 };
+
+                App.Log("Loaded: Step 7 - Slider Value");
+                SliderBoost.Value = _settings.BoostPercentage;
+                UpdateUi(_settings.BoostPercentage, _booster.GainDecibels);
+
+                App.Log("Loaded: Step 8 - SetupNotifyIcon");
+                SetupNotifyIcon();
+
+                App.Log("Loaded: Step 9 - Hotkeys");
+                var helper = new WindowInteropHelper(this);
+                _hotkeys.Initialize(helper.Handle);
+                _hotkeys.VolumeUpRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Min(SliderBoost.Maximum, SliderBoost.Value + 10));
+                _hotkeys.VolumeDownRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = Math.Max(SliderBoost.Minimum, SliderBoost.Value - 10));
+                _hotkeys.VolumeResetRequested += () => Dispatcher.Invoke(() => SliderBoost.Value = 100);
+
+                App.Log("Loaded: Step 10 - VuTimer");
+                _vuTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
+                _vuTimer.Tick += VuTimer_Tick;
+                _vuTimer.Start();
+
+                if (_startMinimized)
+                {
+                    App.Log("Loaded: Step 11 - Minimized to tray");
+                    Hide();
+                    if (_notifyIcon != null)
+                    {
+                        _notifyIcon.ShowBalloonTip(2000, "SuperVolume em Segundo Plano",
+                            $"O SuperVolume iniciou junto com o Windows e está ativo na bandeja a {SliderBoost.Value}%.", Forms.ToolTipIcon.Info);
+                    }
+                }
+                App.Log("Loaded: Step 12 - Finished MainWindow_Loaded successfully!");
+            }
+            catch (Exception ex)
+            {
+                App.Log($"EXCEPTION in MainWindow_Loaded: {ex}");
+            }
+        }
