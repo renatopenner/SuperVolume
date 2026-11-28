@@ -1,0 +1,63 @@
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="SuperVolume"
+           Manufacturer="Renato Penner Soares"
+           Version="1.0.0.0"
+           UpgradeCode="83F1A25B-681C-4E10-90D1-5A48FCE576E2"
+           Scope="perMachine">
+
+    <MajorUpgrade DowngradeErrorMessage="Uma versão mais recente do SuperVolume já está instalada." />
+
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="AppIcon" SourceFile="..\Resources\SuperVolume.ico" />
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Property Id="ARPHELPLINK" Value="https://baixa.pennertech.com.br/a/supervolume" />
+    <Property Id="ARPURLINFOABOUT" Value="https://loja.pennertech.com.br/" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="SuperVolume">
+        <Directory Id="ResourcesFolder" Name="Resources" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Directory Id="ApplicationProgramsFolder" Name="SuperVolume" />
+    </StandardDirectory>
+
+    <StandardDirectory Id="DesktopFolder" />
+
+    <ComponentGroup Id="ProductComponents">
+      <!-- Main Executable -->
+      <Component Id="MainExecutable" Directory="INSTALLFOLDER" Guid="7B9F11A4-2A45-42E1-9DF6-848D02C78E31">
+        <File Id="SuperVolumeExe" Source="..\publish\SuperVolume.exe" KeyPath="yes">
+          <!-- Start Menu Shortcut -->
+          <Shortcut Id="StartMenuShortcut"
+                    Directory="ApplicationProgramsFolder"
+                    Name="SuperVolume"
+                    Description="Amplificador de Áudio Windows até 300%"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon"
+                    Advertise="no" />
+          <!-- Desktop Shortcut -->
+          <Shortcut Id="DesktopShortcut"
+                    Directory="DesktopFolder"
+                    Name="SuperVolume"
+                    Description="Amplificador de Áudio Windows até 300%"
+                    WorkingDirectory="INSTALLFOLDER"
+                    Icon="AppIcon"
+                    Advertise="no" />
+        </File>
+        <RemoveFolder Id="CleanUpProgramMenu" Directory="ApplicationProgramsFolder" On="uninstall" />
+      </Component>
+
+      <!-- Icon in Resources -->
+      <Component Id="AppIconComponent" Directory="ResourcesFolder" Guid="D2A8E194-52E1-46B9-B853-911854CE8F01">
+        <File Id="SuperVolumeIco" Source="..\Resources\SuperVolume.ico" KeyPath="yes" />
+      </Component>
+    </ComponentGroup>
+
+    <Feature Id="MainFeature" Title="SuperVolume" Level="1">
+      <ComponentGroupRef Id="ProductComponents" />
+    </Feature>
+  </Package>
+</Wix>
