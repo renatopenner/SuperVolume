@@ -10,7 +10,7 @@ namespace SuperVolume
         public int BoostPercentage { get; set; } = 150;
         public bool AntiClippingEnabled { get; set; } = true;
         public bool LoudnessEnabled { get; set; } = true;
-        public bool StartWithWindows { get; set; } = false;
+        public bool StartWithWindows { get; set; } = true;
         public bool MinimizeToTray { get; set; } = true;
     }
 
@@ -54,6 +54,19 @@ namespace SuperVolume
             catch { }
         }
 
+        public static bool IsStartWithWindowsEnabled()
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(RunRegistryKey, false);
+                return key?.GetValue(AppName) != null;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         public static void SetStartWithWindows(bool enable)
         {
             try
@@ -63,7 +76,10 @@ namespace SuperVolume
 
                 if (enable)
                 {
-                    string exePath = Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SuperVolume.exe");
+                    // Prefer installed program files path if it exists, otherwise current process path
+                    string programFilesExe = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "SuperVolume", "SuperVolume.exe");
+                    string exePath = File.Exists(programFilesExe) ? programFilesExe : (Environment.ProcessPath ?? Path.Combine(AppContext.BaseDirectory, "SuperVolume.exe"));
+
                     key.SetValue(AppName, $"\"{exePath}\" --minimized");
                 }
                 else

@@ -27,8 +27,11 @@ namespace SuperVolume
         private static readonly SolidColorBrush BrushRed = new(System.Windows.Media.Color.FromRgb(0xFF, 0x17, 0x44));
         private static readonly SolidColorBrush BrushOff = new(System.Windows.Media.Color.FromRgb(0x1C, 0x24, 0x34));
 
-        public MainWindow()
+        private readonly bool _startMinimized;
+
+        public MainWindow(bool startMinimized = false)
         {
+            _startMinimized = startMinimized;
             InitializeComponent();
             Loaded += MainWindow_Loaded;
             Closing += MainWindow_Closing;
@@ -44,7 +47,14 @@ namespace SuperVolume
             _settings = SettingsManager.Load();
             ChkAntiClipping.IsChecked = _settings.AntiClippingEnabled;
             ChkLoudness.IsChecked = _settings.LoudnessEnabled;
-            ChkStartup.IsChecked = _settings.StartWithWindows;
+
+            // Startup sync
+            bool isRegistered = SettingsManager.IsStartWithWindowsEnabled();
+            ChkStartup.IsChecked = isRegistered || _settings.StartWithWindows;
+            if (ChkStartup.IsChecked == true && !isRegistered)
+            {
+                SettingsManager.SetStartWithWindows(true);
+            }
 
             _booster.IsAntiClippingEnabled = _settings.AntiClippingEnabled;
             _booster.IsLoudnessEqualizationEnabled = _settings.LoudnessEnabled;
@@ -70,6 +80,16 @@ namespace SuperVolume
             _vuTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(50) };
             _vuTimer.Tick += VuTimer_Tick;
             _vuTimer.Start();
+
+            if (_startMinimized)
+            {
+                Hide();
+                if (_notifyIcon != null)
+                {
+                    _notifyIcon.ShowBalloonTip(2000, "SuperVolume em Segundo Plano",
+                        $"O SuperVolume iniciou junto com o Windows e está ativo na bandeja a {SliderBoost.Value}%.", Forms.ToolTipIcon.Info);
+                }
+            }
         }
 
         private void SetupNotifyIcon()
