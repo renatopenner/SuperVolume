@@ -99,10 +99,10 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <Button Grid.Column="0" Content="100%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="100" ToolTip="Padrão do Windows (Sem Boost)" />
-                        <Button Grid.Column="1" Content="150%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="150" ToolTip="Voz &amp; Diálogos (+3.5 dB)" />
-                        <Button Grid.Column="2" Content="200%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="200" ToolTip="Cinema &amp; Séries (+6.0 dB)" />
-                        <Button Grid.Column="3" Content="250%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="250" ToolTip="Música Baixa (+8.0 dB)" />
+                        <Button Grid.Column="0" Content="50%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="50" ToolTip="50% do Volume Windows" />
+                        <Button Grid.Column="1" Content="100%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="100" ToolTip="Padrão do Windows (Sem Boost)" />
+                        <Button Grid.Column="2" Content="150%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="150" ToolTip="Voz &amp; Diálogos (+3.5 dB)" />
+                        <Button Grid.Column="3" Content="200%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="200" ToolTip="Cinema &amp; Séries (+6.0 dB)" />
                         <Button Grid.Column="4" Content="300%" Style="{StaticResource PresetButtonStyle}" Click="Preset_Click" Tag="300" ToolTip="Super Boost Máximo (+9.5 dB)" />
                     </Grid>
                 </StackPanel>

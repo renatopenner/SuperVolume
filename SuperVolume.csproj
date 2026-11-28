@@ -17,6 +17,7 @@
     <Description>Aplicativo gratuito para aumentar o volume do Windows além do normal em até 300% com qualidade cristalina e limitador anti-distorção.</Description>
     <Copyright>Copyright © 2026 Renato Penner Soares. Todos os direitos reservados.</Copyright>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <DefaultItemExcludes>$(DefaultItemExcludes);inspect\**;apo\**;installer\**;publish\**</DefaultItemExcludes>
   </PropertyGroup>
 
   <ItemGroup>

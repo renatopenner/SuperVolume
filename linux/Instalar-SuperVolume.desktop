@@ -1,0 +1,11 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Instalar SuperVolume
+GenericName=Instalador do SuperVolume
+Comment=Instalação automática do SuperVolume em 2 cliques
+Exec=bash -c "$(dirname "%k")/install.sh"
+Icon=utilities-terminal
+Terminal=false
+Categories=Utility;
+StartupNotify=true

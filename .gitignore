@@ -4,3 +4,9 @@ publish/
 *.wixpdb
 .vs/
 *.user
+
+# Linux build
+linux/dist/
+linux/__pycache__/
+*.png
+*.log

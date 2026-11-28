@@ -18,7 +18,7 @@
 
         <!-- Modern Slider Style -->
         <Style x:Key="BoostSliderStyle" TargetType="Slider">
-            <Setter Property="Minimum" Value="100" />
+            <Setter Property="Minimum" Value="0" />
             <Setter Property="Maximum" Value="300" />
             <Setter Property="TickFrequency" Value="10" />
             <Setter Property="IsSnapToTickEnabled" Value="True" />

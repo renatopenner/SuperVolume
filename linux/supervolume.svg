@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1A2234" />
+      <stop offset="100%" stop-color="#0B0E17" />
+    </linearGradient>
+    <linearGradient id="rimGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="50%" stop-color="#7928CA" />
+      <stop offset="100%" stop-color="#FF0080" />
+    </linearGradient>
+    <linearGradient id="coneGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#00A8FF" />
+      <stop offset="100%" stop-color="#00E5FF" />
+    </linearGradient>
+    <linearGradient id="waveGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00E5FF" />
+      <stop offset="60%" stop-color="#9D4EDD" />
+      <stop offset="100%" stop-color="#FF007F" />
+    </linearGradient>
+    <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feComposite in="SourceGraphic" in2="blur" operator="over" />
+    </filter>
+  </defs>
+
+  <!-- Background Circle with Metallic Neon Border -->
+  <circle cx="256" cy="256" r="236" fill="url(#bgGrad)" stroke="url(#rimGrad)" stroke-width="8" filter="url(#neonGlow)"/>
+  <circle cx="256" cy="256" r="218" fill="none" stroke="#25324D" stroke-width="2" opacity="0.6"/>
+
+  <!-- Speaker Body -->
+  <rect x="140" y="206" width="60" height="100" rx="10" fill="#00A8FF"/>
+  <!-- Speaker Cone -->
+  <polygon points="200,206 270,150 270,362 200,306" fill="url(#coneGrad)"/>
+  <polygon points="204,212 264,162 264,256 204,256" fill="#B4F5FF" opacity="0.35"/>
+
+  <!-- Dynamic Sound Waves (Boost up to 300%) -->
+  <!-- Wave 1 (100%) -->
+  <path d="M 296 216 A 55 55 0 0 1 296 296" fill="none" stroke="#00E5FF" stroke-width="8" stroke-linecap="round"/>
+  <!-- Wave 2 (180%) -->
+  <path d="M 326 190 A 95 95 0 0 1 326 322" fill="none" stroke="#40BEFF" stroke-width="10" stroke-linecap="round"/>
+  <!-- Wave 3 (240%) -->
+  <path d="M 358 164 A 135 135 0 0 1 358 348" fill="none" stroke="#8C6EFF" stroke-width="12" stroke-linecap="round"/>
+  <!-- Wave 4 (300% Super Boost) -->
+  <path d="M 392 138 A 175 175 0 0 1 392 374" fill="none" stroke="url(#waveGrad)" stroke-width="14" stroke-linecap="round" filter="url(#neonGlow)"/>
+
+  <!-- Super Boost Badge (Top Right) -->
+  <circle cx="370" cy="136" r="34" fill="#141626" stroke="#FF007F" stroke-width="3" filter="url(#neonGlow)"/>
+  <polygon points="372,114 354,136 368,136 366,158 386,132 372,132" fill="#FFEB3B"/>
+</svg>

@@ -192,6 +192,17 @@ namespace SuperVolume
             if (TxtPercent == null) return;
 
             int pct = (int)Math.Round(SliderBoost.Value);
+
+            // Bind directly to Windows Master Volume
+            if (pct <= 100)
+            {
+                _audioManager.SetMasterVolume(pct / 100.0f);
+            }
+            else
+            {
+                _audioManager.SetMasterVolume(1.0f);
+            }
+
             _booster.SetBoost(pct);
 
             UpdateUi(pct, _booster.GainDecibels);

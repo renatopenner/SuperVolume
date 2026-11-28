@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Security.AccessControl;
 using Microsoft.Win32;
@@ -32,8 +33,8 @@ namespace SuperVolume
 
         public void SetBoost(int percentage)
         {
-            // Clamp between 100% and 500%
-            percentage = Math.Clamp(percentage, 100, 500);
+            // Clamp between 0% and 300%
+            percentage = Math.Clamp(percentage, 0, 300);
             BoostPercentage = percentage;
 
             if (percentage <= 100)
@@ -62,10 +63,11 @@ namespace SuperVolume
                         Directory.CreateDirectory(EqualizerApoConfigDir);
                     }
 
-                    // Format: Preamp: +9.5 dB
+                    // Format: Preamp: +9.5 dB (Must use InvariantCulture so dot is used, not comma)
+                    string dbStr = GainDecibels.ToString("0.0", CultureInfo.InvariantCulture);
                     string content = $"# SuperVolume Engine - Amplificador de Audio Windows\n" +
                                      $"# Renato Penner Soares - Engenheiro da Computacao\n" +
-                                     $"Preamp: {GainDecibels:+0.0;-0.0;0.0} dB\n";
+                                     (GainDecibels > 0 ? $"Preamp: +{dbStr} dB\n" : "Preamp: 0.0 dB\n");
 
                     File.WriteAllText(SuperVolumeConfigFile, content);
 
@@ -75,7 +77,7 @@ namespace SuperVolume
                         string mainConfig = File.ReadAllText(MainConfigFile);
                         if (!mainConfig.Contains("supervolume.txt", StringComparison.OrdinalIgnoreCase))
                         {
-                            File.AppendAllText(MainConfigFile, "\nInclude: supervolume.txt\n");
+                            File.WriteAllText(MainConfigFile, "Include: supervolume.txt\n");
                         }
                     }
                     else
